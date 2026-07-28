@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>東京都オープンデータ検索</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>東京都オープンデータ検索 🔍</h1>
+
+    <p>東京都のオープンデータを検索できます。</p>
+
+    <div class="search-box">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="例：防災、観光、人口..."
+      >
+      <button id="searchButton">検索</button>
+    </div>
+
+    <div class="result">
+      <h2>検索結果</h2>
+      <p id="resultText">まだ検索されていません。</p>
+    </div>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const searchButton = document.getElementById("searchButton");
+    const resultText = document.getElementById("resultText");
+
+    searchButton.addEventListener("click", () => {
+      const keyword = searchInput.value.trim();
+
+      if (keyword === "") {
+        resultText.textContent = "検索キーワードを入力してください。";
+        return;
+      }
+
+      resultText.textContent = `「${keyword}」を検索しました。`;
+    });
+  </script>
+</body>
+</html>
