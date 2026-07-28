@@ -63,6 +63,11 @@
   <script>
   const searchInput = document.getElementById("searchInput");
   const searchButton = document.getElementById("searchButton");
+  const ideaInput = document.getElementById("ideaInput");
+  const ideaButton = document.getElementById("ideaButton");
+  const ideaResult = document.getElementById("ideaResult");
+
+
   const resultTitle = document.getElementById("resultTitle");
   const resultList = document.getElementById("resultList");
 
@@ -260,6 +265,29 @@
     `;
   }
 
+  function extractKeywords(text) {
+  const rules = {
+    防災: ["防災", "避難所", "浸水"],
+    観光: ["観光", "文化財"],
+    外国人: ["多言語", "観光"],
+    高齢者: ["福祉", "介護"],
+    子育て: ["保育", "児童館"],
+    健康: ["病院", "AED"]
+  };
+
+  const keywords = [];
+
+  for (const key in rules) {
+    if (text.includes(key)) {
+      keywords.push(...rules[key]);
+    }
+  }
+
+  return [...new Set(keywords)];
+}
+
+
+
   function displayResults(data) {
     const searchData = data.structuredContent?.data;
     const items = searchData?.items ?? [];
@@ -379,6 +407,34 @@
       fetchSearchResults(currentPage + 1);
     }
   });
+
+  ideaButton.addEventListener("click", () => {
+  const text = ideaInput.value.trim();
+
+  if (!text) {
+    ideaResult.innerHTML =
+      "<p>作りたいものを入力してください。</p>";
+    return;
+  }
+
+  const keywords = extractKeywords(text);
+
+  if (keywords.length === 0) {
+    ideaResult.innerHTML =
+      "<p>まだ対応していないキーワードです。</p>";
+    return;
+  }
+
+  ideaResult.innerHTML = `
+    <h3>検索キーワード候補</h3>
+
+    <ul>
+      ${keywords
+        .map((keyword) => `<li>${escapeHtml(keyword)}</li>`)
+        .join("")}
+    </ul>
+  `;
+});
 </script>
 </body>
 </html>
