@@ -22,7 +22,24 @@
       <button id="searchButton" type="button">検索</button>
     </div>
 
-    <section id="idea-search-section">
+    
+
+    <div class="result">
+      <h2 id="resultTitle">検索結果</h2>
+
+      <div id="resultList">
+        <p>まだ検索されていません。</p>
+      </div>
+
+      <div id="pagination" class="pagination" hidden>
+        <button id="previousButton" type="button">前へ</button>
+        <span id="pageInfo">1 / 1ページ</span>
+        <button id="nextButton" type="button">次へ</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="idea-search-section">
   <h2>💡 作りたいものから探す</h2>
 
   <p>
@@ -41,24 +58,28 @@
     提案してもらう
   </button>
 </div>
+  <div class="idea-examples">
+  <p><strong>入力例</strong></p>
+  <ul>
+    <li>外国人向けの防災アプリを作りたい</li>
+    <li>子育て世帯が遊べる公園を探したい</li>
+    <li>高齢者が病院を探せるサービス</li>
+  </ul>
+</div>
+
+<details class="keyword-guide">
+  <summary>対応ジャンル・キーワードを見る</summary>
+
+  <div id="keywordCategoryList"></div>
+</details>
 
   <div id="ideaResult"></div>
+
+<div id="ideaDataArea" hidden>
+  <h3>おすすめデータ</h3>
+  <div id="ideaDataList"></div>
+</div>
 </section>
-
-    <div class="result">
-      <h2 id="resultTitle">検索結果</h2>
-
-      <div id="resultList">
-        <p>まだ検索されていません。</p>
-      </div>
-
-      <div id="pagination" class="pagination" hidden>
-        <button id="previousButton" type="button">前へ</button>
-        <span id="pageInfo">1 / 1ページ</span>
-        <button id="nextButton" type="button">次へ</button>
-      </div>
-    </div>
-  </div>
 
   <script>
   const searchInput = document.getElementById("searchInput");
@@ -66,6 +87,10 @@
   const ideaInput = document.getElementById("ideaInput");
   const ideaButton = document.getElementById("ideaButton");
   const ideaResult = document.getElementById("ideaResult");
+  const ideaDataArea = document.getElementById("ideaDataArea");
+  const ideaDataList = document.getElementById("ideaDataList");
+  const keywordCategoryList =
+  document.getElementById("keywordCategoryList");
 
 
   const resultTitle = document.getElementById("resultTitle");
@@ -265,27 +290,219 @@
     `;
   }
 
-  function extractKeywords(text) {
-  const rules = {
-    防災: ["防災", "避難所", "浸水"],
-    観光: ["観光", "文化財"],
-    外国人: ["多言語", "観光"],
-    高齢者: ["福祉", "介護"],
-    子育て: ["保育", "児童館"],
-    健康: ["病院", "AED"]
-  };
-
-  const keywords = [];
-
-  for (const key in rules) {
-    if (text.includes(key)) {
-      keywords.push(...rules[key]);
-    }
+  function renderDataCards(items, targetElement) {
+  if (!Array.isArray(items) || items.length === 0) {
+    targetElement.innerHTML =
+      "<p>関連するデータが見つかりませんでした。</p>";
+    return;
   }
 
-  return [...new Set(keywords)];
+  const groups = groupItemsByTitle(items);
+
+  targetElement.innerHTML = groups
+    .map((group) => {
+      if (group.items.length === 1) {
+        return createSingleCard(group.items[0]);
+      }
+
+      return createGroupedCard(group);
+    })
+    .join("");
 }
 
+  const keywordCategories = [
+  {
+    name: "防災・安全",
+    icon: "🛡️",
+    keywords: {
+      防災: ["防災", "避難所", "浸水", "ハザードマップ", "災害"],
+      災害: ["防災", "避難所", "浸水", "地震"],
+      地震: ["地震", "避難所", "防災"],
+      台風: ["台風", "浸水", "避難所", "河川"],
+      洪水: ["洪水", "浸水", "河川", "避難所"],
+      防犯: ["防犯", "犯罪", "交番", "街灯"],
+    },
+  },
+  {
+    name: "観光・文化",
+    icon: "🏛️",
+    keywords: {
+      観光: ["観光", "文化財", "観光施設", "イベント"],
+      旅行: ["観光", "宿泊", "文化財", "イベント"],
+      イベント: ["イベント", "祭り", "文化施設"],
+      文化: ["文化財", "博物館", "美術館", "図書館"],
+      歴史: ["文化財", "史跡", "博物館"],
+    },
+  },
+  {
+    name: "外国人・多言語",
+    icon: "🌏",
+    keywords: {
+      外国人: ["外国人", "多言語", "国際交流", "相談窓口"],
+      インバウンド: ["外国人", "多言語", "観光", "宿泊"],
+      多言語: ["多言語", "外国人", "国際交流"],
+      留学生: ["外国人", "国際交流", "大学", "相談窓口"],
+    },
+  },
+  {
+    name: "福祉・高齢者",
+    icon: "♿",
+    keywords: {
+      高齢者: ["高齢者", "福祉", "介護", "地域包括支援センター"],
+      老人: ["高齢者", "福祉", "介護"],
+      介護: ["介護", "福祉施設", "高齢者"],
+      障害者: ["障害者", "福祉", "バリアフリー", "支援施設"],
+      バリアフリー: ["バリアフリー", "障害者", "駅", "公共施設"],
+    },
+  },
+  {
+    name: "子育て・教育",
+    icon: "👶",
+    keywords: {
+      子育て: ["子育て", "保育園", "児童館", "子育て支援"],
+      赤ちゃん: ["子育て", "乳幼児", "保育園", "医療"],
+      保育: ["保育園", "認定こども園", "子育て支援"],
+      学校: ["学校", "教育", "小学校", "中学校"],
+      教育: ["教育", "学校", "図書館", "学習施設"],
+      大学: ["大学", "学校", "教育"],
+    },
+  },
+  {
+    name: "健康・医療",
+    icon: "🏥",
+    keywords: {
+      健康: ["健康", "病院", "診療所", "AED"],
+      医療: ["病院", "診療所", "救急", "AED"],
+      病院: ["病院", "診療所", "医療"],
+      救急: ["救急", "病院", "AED", "消防署"],
+      AED: ["AED", "救急", "公共施設"],
+      薬局: ["薬局", "医療", "健康"],
+    },
+  },
+  {
+    name: "交通",
+    icon: "🚲",
+    keywords: {
+      交通: ["交通", "駅", "バス", "道路"],
+      電車: ["駅", "鉄道", "交通"],
+      鉄道: ["駅", "鉄道", "交通"],
+      バス: ["バス停", "バス", "交通"],
+      自転車: ["自転車", "駐輪場", "道路", "サイクル"],
+      駐輪場: ["駐輪場", "自転車", "駅"],
+      駐車場: ["駐車場", "交通", "公共施設"],
+      道路: ["道路", "交通", "工事"],
+    },
+  },
+  {
+    name: "環境・自然",
+    icon: "🌳",
+    keywords: {
+      環境: ["環境", "大気", "水質", "ごみ"],
+      ごみ: ["ごみ", "廃棄物", "リサイクル", "収集日"],
+      ゴミ: ["ごみ", "廃棄物", "リサイクル", "収集日"],
+      リサイクル: ["リサイクル", "ごみ", "廃棄物"],
+      公園: ["公園", "緑地", "遊具", "運動施設"],
+      自然: ["公園", "緑地", "河川", "環境"],
+      河川: ["河川", "水質", "洪水", "浸水"],
+    },
+  },
+  {
+    name: "ペット・動物",
+    icon: "🐶",
+    keywords: {
+      犬: ["犬", "公園", "動物愛護", "ドッグラン"],
+      猫: ["猫", "動物愛護", "保健所"],
+      ペット: ["ペット", "動物愛護", "公園", "避難所"],
+      動物: ["動物", "動物愛護", "保健所"],
+    },
+  },
+  {
+    name: "生活・行政",
+    icon: "🏠",
+    keywords: {
+      生活: ["生活", "行政サービス", "公共施設"],
+      住民: ["人口", "世帯", "行政サービス"],
+      人口: ["人口", "世帯", "統計"],
+      住宅: ["住宅", "空き家", "建築"],
+      空き家: ["空き家", "住宅", "地域"],
+      税金: ["税", "行政", "統計"],
+      相談: ["相談窓口", "行政サービス", "支援"],
+    },
+  },
+  {
+    name: "スポーツ・施設",
+    icon: "⚽",
+    keywords: {
+      スポーツ: ["スポーツ", "体育館", "運動施設"],
+      運動: ["運動施設", "公園", "健康"],
+      体育館: ["体育館", "スポーツ施設"],
+      図書館: ["図書館", "文化施設", "教育"],
+    },
+  },
+];
+
+function extractKeywords(text) {
+  const keywords = [];
+
+  keywordCategories.forEach((category) => {
+    Object.entries(category.keywords).forEach(
+      ([triggerWord, searchKeywords]) => {
+        if (text.includes(triggerWord)) {
+          keywords.push(...searchKeywords);
+        }
+      }
+    );
+  });
+
+  return [...new Set(keywords)].slice(0, 8);
+}
+
+
+ 
+
+function renderKeywordCategories() {
+  keywordCategoryList.innerHTML = keywordCategories
+    .map((category) => {
+      const triggerWords = Object.keys(category.keywords);
+
+      return `
+        <section class="keyword-category">
+          <h4>
+            <span aria-hidden="true">${category.icon}</span>
+            ${escapeHtml(category.name)}
+          </h4>
+
+          <div class="keyword-tags">
+            ${triggerWords
+              .map(
+                (keyword) => `
+                  <span class="keyword-tag">
+                    ${escapeHtml(keyword)}
+                  </span>
+                `
+              )
+              .join("")}
+          </div>
+        </section>
+      `;
+    })
+    .join("");
+}
+
+function addKeywordToIdeaInput(keyword) {
+  const currentText = ideaInput.value.trim();
+
+  if (currentText.includes(keyword)) {
+    ideaInput.focus();
+    return;
+  }
+
+  ideaInput.value = currentText
+    ? `${currentText} ${keyword}`
+    : keyword;
+
+  ideaInput.focus();
+}
 
 
   function displayResults(data) {
@@ -308,17 +525,7 @@
       return;
     }
 
-    const groups = groupItemsByTitle(items);
-
-    resultList.innerHTML = groups
-      .map((group) => {
-        if (group.items.length === 1) {
-          return createSingleCard(group.items[0]);
-        }
-
-        return createGroupedCard(group);
-      })
-      .join("");
+    renderDataCards(items, resultList);
 
     updatePagination();
   }
@@ -408,22 +615,35 @@
     }
   });
 
-  ideaButton.addEventListener("click", () => {
+  ideaButton.addEventListener("click", async () => {
   const text = ideaInput.value.trim();
+
+  const keywordGuide =
+    document.querySelector(".keyword-guide");
+
+  keywordGuide.open = false;
 
   if (!text) {
     ideaResult.innerHTML =
       "<p>作りたいものを入力してください。</p>";
+
+    ideaDataArea.hidden = true;
     return;
   }
+
 
   const keywords = extractKeywords(text);
 
   if (keywords.length === 0) {
     ideaResult.innerHTML =
-      "<p>まだ対応していないキーワードです。</p>";
+      "<p>まだ対応していない内容です。防災、観光、外国人、高齢者、子育て、健康などを含めて入力してください。</p>";
+
+    ideaDataArea.hidden = true;
     return;
   }
+
+  ideaButton.disabled = true;
+  ideaButton.textContent = "検索中...";
 
   ideaResult.innerHTML = `
     <h3>検索キーワード候補</h3>
@@ -434,7 +654,45 @@
         .join("")}
     </ul>
   `;
+
+  ideaDataArea.hidden = false;
+  ideaDataList.innerHTML =
+    "<p>関連するオープンデータを検索しています...</p>";
+
+  try {
+    const response = await fetch("/api/idea-search", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        keywords,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      ideaDataList.innerHTML = `
+        <p>${escapeHtml(
+          data.error || "関連データの検索に失敗しました。"
+        )}</p>
+      `;
+      return;
+    }
+
+    renderDataCards(data.items, ideaDataList);
+  } catch (error) {
+    console.error("アイデア検索エラー:", error);
+
+    ideaDataList.innerHTML =
+      "<p>サーバーとの通信に失敗しました。</p>";
+  } finally {
+    ideaButton.disabled = false;
+    ideaButton.textContent = "提案してもらう";
+  }
 });
+renderKeywordCategories();
 </script>
 </body>
 </html>

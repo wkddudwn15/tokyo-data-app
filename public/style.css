@@ -140,6 +140,7 @@ input {
 
 .result {
   width: 100%;
+  margin-bottom: 30px;
 }
 
 #resultTitle {
@@ -649,4 +650,139 @@ input {
 
 #ideaResult {
   margin-top: 18px;
+}
+
+/* =========================
+   アイデア検索結果
+========================= */
+
+#ideaDataArea {
+  margin-top: 28px;
+  padding-top: 24px;
+
+  border-top: 1px solid #dce5ed;
+}
+
+#ideaDataArea[hidden] {
+  display: none;
+}
+
+#ideaDataArea > h3 {
+  margin: 0 0 18px;
+  padding-left: 10px;
+
+  color: #163f65;
+  font-size: 21px;
+
+  border-left: 4px solid #1976d2;
+}
+
+#ideaDataList {
+  display: grid;
+  gap: 20px;
+}
+
+#ideaDataList > p {
+  margin: 0;
+  padding: 20px;
+
+  color: #607080;
+  text-align: center;
+
+  background: #f8fafc;
+  border: 1px solid #d5dee8;
+  border-radius: 10px;
+}
+
+/* =========================
+   入力例
+========================= */
+
+.idea-examples {
+  margin-top: 18px;
+  padding: 14px 16px;
+
+  background: #f7f9fb;
+  border: 1px solid #d5dee8;
+  border-radius: 10px;
+}
+
+.idea-examples p {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: #244966;
+}
+
+.idea-examples ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.idea-examples li {
+  color: #607080;
+  line-height: 1.8;
+}
+
+/* =========================
+   キーワード一覧
+========================= */
+
+.keyword-guide {
+  margin-top: 18px;
+
+  background: #ffffff;
+  border: 1px solid #d5dee8;
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+.keyword-guide summary {
+  padding: 14px 16px;
+
+  font-weight: 700;
+  color: #163f65;
+
+  cursor: pointer;
+  user-select: none;
+
+  background: #f7f9fb;
+}
+
+.keyword-guide summary:hover {
+  background: #eef5fc;
+}
+
+#keywordCategoryList {
+  display: grid;
+  gap: 20px;
+
+  padding: 20px;
+}
+
+.keyword-category h4 {
+  margin: 0 0 10px;
+
+  color: #174f83;
+  font-size: 16px;
+}
+
+.keyword-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.keyword-tag {
+  color: #607080;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.keyword-tag::after {
+  content: "、";
+}
+
+.keyword-tag:last-child::after {
+  content: "";
 }
