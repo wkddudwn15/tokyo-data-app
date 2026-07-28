@@ -540,3 +540,113 @@ input {
     width: 100%;
   }
 }
+
+/* =========================
+   アイデア検索
+========================= */
+
+#idea-search-section {
+  margin: 0 0 40px;
+  padding: 24px;
+
+  background: #ffffff;
+  border: 1px solid #d5dee8;
+  border-radius: 14px;
+
+  box-shadow: 0 4px 16px rgba(28, 54, 79, 0.08);
+}
+
+#idea-search-section h2 {
+  margin: 0 0 10px;
+  padding-left: 12px;
+
+  color: #163f65;
+  font-size: 24px;
+  line-height: 1.4;
+
+  border-left: 5px solid #1976d2;
+}
+
+#idea-search-section > p {
+  margin: 0 0 18px;
+
+  color: #607080;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.idea-search-box {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+#ideaInput {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+
+  color: #263238;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+
+  background: #ffffff;
+  border: 1px solid #b9c6d3;
+  border-radius: 9px;
+  outline: none;
+
+  resize: vertical;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#ideaInput::placeholder {
+  color: #8a98a6;
+}
+
+#ideaInput:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.13);
+}
+
+#ideaButton {
+  flex-shrink: 0;
+  align-self: flex-end;
+
+  min-width: 150px;
+  padding: 14px 20px;
+
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+
+  background: #1565c0;
+  border: 1px solid #1565c0;
+  border-radius: 9px;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#ideaButton:hover:not(:disabled) {
+  background: #0d4f9a;
+  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.25);
+  transform: translateY(-1px);
+}
+
+#ideaButton:disabled {
+  background: #91a6ba;
+  border-color: #91a6ba;
+  cursor: wait;
+}
+
+#ideaResult {
+  margin-top: 18px;
+}
