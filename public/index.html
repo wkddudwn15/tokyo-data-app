@@ -19,30 +19,343 @@
         type="text"
         placeholder="例：防災、観光、人口..."
       >
-      <button id="searchButton">検索</button>
+      <button id="searchButton" type="button">検索</button>
     </div>
 
     <div class="result">
-      <h2>検索結果</h2>
-      <p id="resultText">まだ検索されていません。</p>
+      <h2 id="resultTitle">検索結果</h2>
+
+      <div id="resultList">
+        <p>まだ検索されていません。</p>
+      </div>
+
+      <div id="pagination" class="pagination" hidden>
+        <button id="previousButton" type="button">前へ</button>
+        <span id="pageInfo">1 / 1ページ</span>
+        <button id="nextButton" type="button">次へ</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const searchInput = document.getElementById("searchInput");
-    const searchButton = document.getElementById("searchButton");
-    const resultText = document.getElementById("resultText");
+  const searchInput = document.getElementById("searchInput");
+  const searchButton = document.getElementById("searchButton");
+  const resultTitle = document.getElementById("resultTitle");
+  const resultList = document.getElementById("resultList");
 
-    searchButton.addEventListener("click", () => {
-      const keyword = searchInput.value.trim();
+  const pagination = document.getElementById("pagination");
+  const previousButton = document.getElementById("previousButton");
+  const nextButton = document.getElementById("nextButton");
+  const pageInfo = document.getElementById("pageInfo");
 
-      if (keyword === "") {
-        resultText.textContent = "検索キーワードを入力してください。";
+  let currentKeyword = "";
+  let currentPage = 1;
+  let totalPages = 1;
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function formatDate(dateString) {
+    if (!dateString) {
+      return "不明";
+    }
+
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) {
+      return dateString;
+    }
+
+    return date.toLocaleDateString("ja-JP");
+  }
+
+  function normalizeTitle(title) {
+    return String(title || "タイトル不明")
+      .replace(/【.*?】/g, "")
+      .replace(/[（(].*?[）)]/g, "")
+      .replace(/\s+/g, "")
+      .trim();
+  }
+
+  function groupItemsByTitle(items) {
+    const groups = new Map();
+
+    items.forEach((item) => {
+      const groupName = normalizeTitle(item.title);
+
+      if (!groups.has(groupName)) {
+        groups.set(groupName, {
+          name: groupName,
+          items: [],
+        });
+      }
+
+      groups.get(groupName).items.push(item);
+    });
+
+    return [...groups.values()];
+  }
+
+  function updatePagination() {
+    pageInfo.textContent = `${currentPage} / ${totalPages}ページ`;
+
+    previousButton.disabled = currentPage <= 1;
+    nextButton.disabled = currentPage >= totalPages;
+
+    pagination.hidden = totalPages <= 1;
+  }
+
+  function createSingleCard(item) {
+    const formats = Array.isArray(item.formats)
+      ? item.formats.join("・")
+      : "形式不明";
+
+    return `
+      <article class="data-card">
+        <div class="card-header">
+          <h3>${escapeHtml(item.title || "タイトル不明")}</h3>
+
+          <span class="format-tag">
+            ${escapeHtml(formats)}
+          </span>
+        </div>
+
+        <p class="organization">
+          提供：${escapeHtml(item.organization || "不明")}
+        </p>
+
+        <p class="description">
+          ${escapeHtml(
+            item.description_excerpt || "説明はありません。"
+          )}
+        </p>
+
+        <div class="card-footer">
+          <span>
+            更新日：${escapeHtml(
+              formatDate(item.metadata_modified)
+            )}
+          </span>
+
+          <span>
+            リソース数：${escapeHtml(
+              item.resource_count ?? 0
+            )}
+          </span>
+        </div>
+
+        <a
+          class="detail-link"
+          href="${escapeHtml(item.catalog_url || "#")}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          詳細を見る
+        </a>
+      </article>
+    `;
+  }
+
+  function createGroupedCard(group) {
+    const groupItems = group.items;
+
+    const organizationList = groupItems
+      .map((item) => {
+        const formats = Array.isArray(item.formats)
+          ? item.formats.join("・")
+          : "形式不明";
+
+        return `
+          <li class="group-item">
+            <div class="group-item-header">
+              <strong>
+                ${escapeHtml(item.organization || "地域不明")}
+              </strong>
+
+              <span class="format-tag">
+                ${escapeHtml(formats)}
+              </span>
+            </div>
+
+            <p>
+              ${escapeHtml(
+                item.description_excerpt || "説明はありません。"
+              )}
+            </p>
+
+            <div class="card-footer">
+              <span>
+                更新日：${escapeHtml(
+                  formatDate(item.metadata_modified)
+                )}
+              </span>
+
+              <span>
+                リソース数：${escapeHtml(
+                  item.resource_count ?? 0
+                )}
+              </span>
+            </div>
+
+            <a
+              class="detail-link"
+              href="${escapeHtml(item.catalog_url || "#")}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              この地域のデータを見る
+            </a>
+          </li>
+        `;
+      })
+      .join("");
+
+    return `
+      <article class="data-card grouped-card">
+        <div class="card-header">
+          <h3>${escapeHtml(group.name)}</h3>
+
+          <span class="group-count">
+            ${groupItems.length}件
+          </span>
+        </div>
+
+        <p class="group-summary">
+          同じ名前のデータを提供地域ごとにまとめています。
+        </p>
+
+        <ul class="group-list">
+          ${organizationList}
+        </ul>
+      </article>
+    `;
+  }
+
+  function displayResults(data) {
+    const searchData = data.structuredContent?.data;
+    const items = searchData?.items ?? [];
+    const total = searchData?.total ?? items.length;
+    const pageSize = searchData?.page_size ?? 10;
+
+    currentPage = searchData?.page ?? currentPage;
+    totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+    resultTitle.textContent =
+      `検索結果：${total}件（${currentPage}ページ目）`;
+
+    if (items.length === 0) {
+      resultList.innerHTML =
+        "<p>このページには検索結果がありません。</p>";
+
+      updatePagination();
+      return;
+    }
+
+    const groups = groupItemsByTitle(items);
+
+    resultList.innerHTML = groups
+      .map((group) => {
+        if (group.items.length === 1) {
+          return createSingleCard(group.items[0]);
+        }
+
+        return createGroupedCard(group);
+      })
+      .join("");
+
+    updatePagination();
+  }
+
+  async function fetchSearchResults(page) {
+    searchButton.disabled = true;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+
+    searchButton.textContent = "検索中...";
+    resultList.innerHTML = "<p>検索しています...</p>";
+
+    try {
+      const response = await fetch(
+        `/api/search?keyword=${encodeURIComponent(
+          currentKeyword
+        )}&page=${page}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        resultList.innerHTML = `
+          <p>${escapeHtml(
+            data.error || "検索に失敗しました。"
+          )}</p>
+        `;
+
+        pagination.hidden = true;
         return;
       }
 
-      resultText.textContent = `「${keyword}」を検索しました。`;
-    });
-  </script>
+      displayResults(data);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    } catch (error) {
+      console.error(error);
+
+      resultList.innerHTML =
+        "<p>サーバーとの通信に失敗しました。</p>";
+
+      pagination.hidden = true;
+    } finally {
+      searchButton.disabled = false;
+      searchButton.textContent = "検索";
+      updatePagination();
+    }
+  }
+
+  function startNewSearch() {
+    const keyword = searchInput.value.trim();
+
+    if (keyword === "") {
+      resultTitle.textContent = "検索結果";
+      resultList.innerHTML =
+        "<p>検索キーワードを入力してください。</p>";
+      pagination.hidden = true;
+      return;
+    }
+
+    currentKeyword = keyword;
+    currentPage = 1;
+
+    fetchSearchResults(currentPage);
+  }
+
+  searchButton.addEventListener("click", startNewSearch);
+
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      startNewSearch();
+    }
+  });
+
+  previousButton.addEventListener("click", () => {
+    if (currentPage > 1) {
+      fetchSearchResults(currentPage - 1);
+    }
+  });
+
+  nextButton.addEventListener("click", () => {
+    if (currentPage < totalPages) {
+      fetchSearchResults(currentPage + 1);
+    }
+  });
+</script>
 </body>
 </html>
